@@ -9,6 +9,8 @@ on:
   pull_request:
     branches:
       - 'main'
+  # 手动触发：便于在不提交代码的情况下重建镜像
+  workflow_dispatch:
 
 permissions:
   contents: read
