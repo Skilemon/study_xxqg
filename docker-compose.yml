@@ -1,7 +1,6 @@
-version: "3.5"
 services:
   xuexi-auto:
-    image: sjkhsl/study_xxqg:latest
+    image: ghcr.io/skilemon/study_xxqg:latest
     # 容器名
     container_name: xuexi-auto
     environment:
