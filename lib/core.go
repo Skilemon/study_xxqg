@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 	log "github.com/sirupsen/logrus"
 
 	"github.com/sjkhsl/study_xxqg/conf"
@@ -264,7 +264,6 @@ func (c *Core) initWindows() {
 		},
 		Channel:         nil,
 		ChromiumSandbox: nil,
-		Devtools:        nil,
 		DownloadsPath:   playwright.String("./tools/temp/"),
 		ExecutablePath:  playwright.String(path),
 		HandleSIGHUP:    nil,
@@ -338,7 +337,6 @@ func (c *Core) initNotWindows() {
 		},
 		Channel:         nil,
 		ChromiumSandbox: nil,
-		Devtools:        nil,
 		DownloadsPath:   nil,
 		ExecutablePath:  nil,
 		HandleSIGHUP:    nil,

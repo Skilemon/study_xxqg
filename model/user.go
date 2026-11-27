@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 	"github.com/robfig/cron/v3"
 	log "github.com/sirupsen/logrus"
 

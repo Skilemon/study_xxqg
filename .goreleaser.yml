@@ -1,3 +1,5 @@
+version: 2
+
 env:
   - GO111MODULE=on
 before:
@@ -22,8 +24,6 @@ builds:
     ignore:
       - goos: darwin
         goarch: arm
-      # - goos: darwin
-      #   goarch: 386
       - goos: windows
         goarch: arm
     mod_timestamp: "{{ .CommitTimestamp }}"
@@ -38,7 +38,6 @@ builds:
     goos:
       - windows
     goarch:
-      # - 386
       - amd64
     goarm:
       - 7
@@ -78,20 +77,22 @@ changelog:
 
 archives:
   - id: binary
-    builds:
+    ids:
       - win
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
-    format_overrides:
-      - goos: windows
-        format: binary
+    formats:
+      - binary
   - id: nowin
-    builds:
+    ids:
       - nowin
       - win
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}"
+    formats:
+      - tar.gz
     format_overrides:
       - goos: windows
-        format: zip
+        formats:
+          - zip
 
 nfpms:
   - license: AGPL 3.0
@@ -101,6 +102,6 @@ nfpms:
       - deb
       - rpm
     maintainer: johlanse
-    builds:
+    ids:
       - nowin
       - win

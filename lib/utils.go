@@ -3,7 +3,7 @@ package lib
 import (
 	"net/http"
 
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 )
 
 func CookieToJar(cookies []Cookie) []*http.Cookie {

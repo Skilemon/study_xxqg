@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/fsnotify/fsnotify"
-	"github.com/mitchellh/mapstructure"
 	log "github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
 	"gopkg.in/yaml.v3"
@@ -190,9 +189,7 @@ func InitConfig(path string, restart func()) {
 	viper.SetDefault("tg.custom_api", "https://api.telegram.org")
 	viper.SetDefault("pool_size", 1)
 	viper.AutomaticEnv()
-	err := viper.Unmarshal(&config, func(decoderConfig *mapstructure.DecoderConfig) {
-
-	})
+	err := viper.Unmarshal(&config)
 	if err != nil {
 		log.Panicln("解析配置文件出现错误" + err.Error())
 		return

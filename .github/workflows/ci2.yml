@@ -1,31 +1,47 @@
 name: CI2
 
 on:
-  push:
-    tags:
-      - "v*"
-  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要发布的 tag（如 v1.2.3，必须是已存在的 tag）；留空则使用触发时选中的引用"
+        required: false
+        type: string
 
+permissions:
+  contents: write
 
 jobs:
   build:
     name: Build binary CI
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
 
+      - name: Verify release tag
+        run: |
+          git fetch --force --tags
+          TAG="$(git describe --tags --exact-match 2>/dev/null || true)"
+          if [ -z "$TAG" ]; then
+            echo "::error::当前引用不是 tag，GoReleaser 发版必须基于 tag。请在 tag 输入框填写已存在的 vX.Y.Z，或在触发时选择 tag 作为引用。"
+            exit 1
+          fi
+          echo "Releasing $TAG"
+
       - name: Set up Go
-        uses: actions/setup-go@v4
+        uses: actions/setup-go@v7
         with:
           go-version: stable
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v4
+        uses: goreleaser/goreleaser-action@v7
         with:
           distribution: goreleaser
-          version: latest
+          # goreleaser v2；.goreleaser.yml 已迁移为 version: 2 配置格式
+          version: "~> v2"
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -1,13 +1,11 @@
 name: CI
 
-on: [push, pull_request]
+on:
+  workflow_dispatch:
 
 env:
   BINARY_PREFIX: "study_xxqg_"
-  BINARY_SUFFIX: ""
   COMMIT_ID: "${{ github.sha }}"
-  PR_PROMPT: "::warning:: Build artifact will not be uploaded due to the workflow is trigged by pull request."
-  LD_FLAGS: "-w -s"
 
 jobs:
   build:
@@ -15,7 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        # build and publish in parallel: linux/386, linux/amd64, windows/386, windows/amd64, darwin/amd64, darwin/arm64
+        # linux/386, linux/amd64, linux/arm, linux/arm64,
+        # windows/386, windows/amd64, darwin/amd64, darwin/arm64
         goos: [linux, windows, darwin]
         goarch: ["386", amd64, arm, arm64]
         exclude:
@@ -30,34 +29,30 @@ jobs:
       fail-fast: true
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Fetch all tags
         run: git fetch --force --tags
       - name: Set up Go
-        uses: actions/setup-go@v3
+        uses: actions/setup-go@v7
         with:
-          go-version: 1.18
+          go-version: 1.27.4
 
       - name: Build binary file
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
-          IS_PR: ${{ !!github.head_ref }}
           CGO_ENABLED: 0
         run: |
-          if [ $GOOS = "windows" ]; then export BINARY_SUFFIX="$BINARY_SUFFIX.exe"; fi
-          if $IS_PR ; then echo $PR_PROMPT; fi
-          export BINARY_NAME="$BINARY_PREFIX$GOOS_$GOARCH$BINARY_SUFFIX"
-          export LD_FLAGS="-w -s -X main.VERSION=unknown"
+          SUFFIX=""
+          if [ "$GOOS" = "windows" ]; then SUFFIX=".exe"; fi
+          BINARY_NAME="${BINARY_PREFIX}${GOOS}_${GOARCH}${SUFFIX}"
           go mod tidy
-          go build -o "output/$BINARY_NAME" -trimpath -ldflags "$LD_FLAGS" ./
-          echo ::${{ !!github.head_ref }}
-          echo ::${{ !github.head_ref }}
+          go build -o "output/$BINARY_NAME" -trimpath -ldflags "-w -s -X main.VERSION=unknown" ./
+          ls -l "output/$BINARY_NAME"
       - name: Upload artifact
-        uses: actions/upload-artifact@v3
-        if: ${{ !github.head_ref }}
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.goos }}_${{ matrix.goarch }}
           path: output/

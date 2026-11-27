@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/imroc/req/v3"
-	"github.com/playwright-community/playwright-go"
+	"github.com/mxschmitt/playwright-go"
 	log "github.com/sirupsen/logrus"
 	"github.com/tidwall/gjson"
 
