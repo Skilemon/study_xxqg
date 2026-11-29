@@ -307,6 +307,11 @@ func (c *Core) initNotWindows() {
 		DriverDirectory:     dir + "/tools/driver/",
 		SkipInstallBrowsers: false,
 		Browsers:            []string{"chromium"},
+		// 默认会同时落一份完整 Chromium 和一份 headless shell，但 Headless 为 true
+		// 时 Playwright 只会执行 shell，完整那份等于白占约 106MB 镜像层。
+		// 本程序定位为纯服务端运行，不需要有头模式，因此只装 shell。
+		// 注意：开启后 show_browser 在 Linux/macOS 上会失效。
+		OnlyInstallShell: true,
 	}
 
 	err = playwright.Install(pwo)
