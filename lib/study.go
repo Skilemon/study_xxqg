@@ -123,10 +123,9 @@ func (c *Core) LearnArticle(user *model.User) {
 	if score.Content["article"].CurrentScore < score.Content["article"].MaxScore {
 		log.Infoln("开始加载文章学习模块")
 
-		context, err := c.browser.NewContext(playwright.BrowserNewContextOptions{
+		context, page, err := c.newPage(playwright.BrowserNewContextOptions{
 			Viewport: &playwright.Size{Width: 1920, Height: 1080},
 		})
-		_ = context.AddInitScript(playwright.Script{Content: playwright.String("Object.defineProperties(navigator, {webdriver:{get:()=>undefined}});")})
 		if err != nil {
 			log.Errorln("创建实例对象错误" + err.Error())
 			return
@@ -139,10 +138,6 @@ func (c *Core) LearnArticle(user *model.User) {
 			}
 		}(context)
 
-		page, err := context.NewPage()
-		if err != nil {
-			return
-		}
 		defer func() {
 			err := page.Close()
 			if err != nil {
@@ -233,9 +228,8 @@ func (c *Core) LearnVideo(user *model.User) {
 		// core := Core{}
 		// core.Init()
 
-		context, err := c.browser.NewContext(playwright.BrowserNewContextOptions{
+		context, page, err := c.newPage(playwright.BrowserNewContextOptions{
 			Viewport: &playwright.Size{Width: 1920, Height: 1800}})
-		_ = context.AddInitScript(playwright.Script{Content: playwright.String("Object.defineProperties(navigator, {webdriver:{get:()=>undefined}});")})
 		if err != nil {
 			log.Errorln("创建实例对象错误" + err.Error())
 			return
@@ -247,10 +241,6 @@ func (c *Core) LearnVideo(user *model.User) {
 			}
 		}(context)
 
-		page, err := context.NewPage()
-		if err != nil {
-			return
-		}
 		defer func() {
 			page.Close()
 		}()

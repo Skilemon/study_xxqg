@@ -7,6 +7,7 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -25,6 +26,10 @@ type Core struct {
 	browser     playwright.Browser
 	ShowBrowser bool
 	Push        func(id string, kind string, message string)
+
+	// UA 覆盖参数，首次创建会话时从浏览器自身读取并缓存，见 session.go
+	uaOnce     sync.Once
+	uaOverride map[string]any
 }
 
 // Cookie

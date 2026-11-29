@@ -58,10 +58,7 @@ func (c *Core) RespondDaily(user *model.User, model string) {
 		return
 	}
 	// 创建浏览器上下文对象
-	context, err := c.browser.NewContext()
-	// 添加一个script,防止被检测
-	_ = context.AddInitScript(playwright.Script{
-		Content: playwright.String("Object.defineProperties(navigator, {webdriver:{get:()=>undefined}});")})
+	context, page, err := c.newPage(playwright.BrowserNewContextOptions{})
 	if err != nil {
 		log.Errorln("创建实例对象错误" + err.Error())
 
@@ -74,12 +71,6 @@ func (c *Core) RespondDaily(user *model.User, model string) {
 			log.Errorln("错误的关闭了实例对象" + err.Error())
 		}
 	}(context)
-	// 创建一个页面
-	page, err := context.NewPage()
-	if err != nil {
-		log.Errorln("创建页面失败" + err.Error())
-		return
-	}
 	// 退出时关闭页面
 	defer func() {
 		page.Close()
